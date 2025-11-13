@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python月亮云朵</title>
+    <script src="https://cdn.jsdelivr.net/npm/p5@1/lib/p5.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #0a0a1a;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        let cloud;
+        let moon;
+        let stars = [];
+        let sparkles = [];
+        let frames = 0;
+
+        function setup() {
+            createCanvas(windowWidth, windowHeight);
+            cloud = new Cloud(width / 2, 50);
+            moon = new Moon(width / 2, height / 2 + 100);
+            for (let i = 0; i < 50; i++) {
+                stars.push(new Star(random(width), random(height)));
+            }
+            for (let i = 0; i < 30; i++) {
+                sparkles.push(new Sparkle(cloud.x, cloud.y));
+            }
+        }
+
+        function draw() {
+            background(10, 10, 26);
+            // 绘制星空背景的星云
+            drawNebula();
+            // 绘制星星
+            for (let star of stars) {
+                star.update();
+                star.show();
+            }
+            // 绘制云朵
+            cloud.update();
+            cloud.show();
+            // 绘制月亮
+            moon.update();
+            moon.show();
+            // 绘制闪烁的星光
+            for (let i = sparkles.length - 1; i >= 0; i--) {
+                sparkles[i].update();
+                sparkles[i].show();
+                if (sparkles[i].isDone()) {
+                    sparkles.splice(i, 1);
+                }
+            }
+            if (frames % 5 === 0) {
+                sparkles.push(new Sparkle(cloud.x, cloud.y));
+            }
+            frames++;
+        }
+
+        function drawNebula() {
+            noStroke();
+            fill(80, 40, 120, 30);
+            ellipse(random(width * 0.2, width * 0.8), random(height * 0.1, height * 0.5), random(100, 300));
+            fill(60, 80, 120, 20);
+            ellipse(random(width * 0.1, width * 0.9), random(height * 0.3, height * 0.7), random(150, 400));
+        }
+
+        class Cloud {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = 80;
+                this.pink = color(255, 180, 220, 200);
+            }
+            update() {
+                this.y += 0.1;
+                if (this.y > height + this.size) {
+                    this.y = -this.size;
+                }
+            }
+            show() {
+                noStroke();
+                fill(this.pink);
+                ellipse(this.x, this.y, this.size * 1.5, this.size);
+                ellipse(this.x - this.size * 0.5, this.y - this.size * 0.2, this.size, this.size * 0.8);
+                ellipse(this.x + this.size * 0.5, this.y - this.size * 0.2, this.size, this.size * 0.8);
+                ellipse(this.x - this.size * 0.3, this.y + this.size * 0.2, this.size * 0.8, this.size * 0.6);
+                ellipse(this.x + this.size * 0.3, this.y + this.size * 0.2, this.size * 0.8, this.size * 0.6);
+            }
+        }
+
+        class Moon {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = 60;
+                this.yellow = color(255, 220, 100, 220);
+                this.bunny = new Bunny(x, y + 20);
+            }
+            update() {
+                this.y += 0.05;
+                if (this.y > height + this.size) {
+                    this.y = -this.size;
+                }
+                this.bunny.x = this.x;
+                this.bunny.y = this.y + 20;
+            }
+            show() {
+                noStroke();
+                fill(this.yellow);
+                ellipse(this.x, this.y, this.size * 2, this.size * 2);
+                fill(10, 10, 26);
+                ellipse(this.x + this.size * 0.6, this.y, this.size * 2, this.size * 2);
+                this.bunny.show();
+            }
+        }
+
+        class Bunny {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = 15;
+                this.white = color(255, 255, 255, 220);
+            }
+            show() {
+                noStroke();
+                fill(this.white);
+                ellipse(this.x, this.y, this.size, this.size);
+                ellipse(this.x - this.size * 0.3, this.y - this.size * 0.2, this.size * 0.3, this.size * 0.3);
+                ellipse(this.x + this.size * 0.3, this.y - this.size * 0.2, this.size * 0.3, this.size * 0.3);
+                stroke(this.white);
+                strokeWeight(1);
+                line(this.x - this.size * 0.2, this.y + this.size * 0.1, this.x - this.size * 0.4, this.y + this.size * 0.3);
+                line(this.x + this.size * 0.2, this.y + this.size * 0.1, this.x + this.size * 0.4, this.y + this.size * 0.3);
+                noStroke();
+            }
+        }
+
+        class Star {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = random(1, 3);
+                this.speed = random(0.1, 0.5);
+                this.brightness = random(150, 255);
+            }
+            update() {
+                this.y += this.speed;
+                if (this.y > height) {
+                    this.y = 0;
+                }
+            }
+            show() {
+                noStroke();
+                fill(this.brightness);
+                ellipse(this.x, this.y, this.size, this.size);
+            }
+        }
+
+        class Sparkle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.vx = random(-1, 1);
+                this.vy = random(2, 5);
+                this.size = random(2, 5);
+                this.alpha = 255;
+                this.color = color(255, 220, 100, this.alpha);
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= 5;
+                this.color = color(255, 220, 100, this.alpha);
+            }
+            show() {
+                noStroke();
+                fill(this.color);
+                ellipse(this.x, this.y, this.size, this.size);
+            }
+            isDone() {
+                return this.alpha < 0;
+            }
+        }
+
+        function windowResized() {
+            resizeCanvas(windowWidth, windowHeight);
+        }
+    </script>
+</body>
+</html>
